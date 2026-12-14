@@ -23,6 +23,7 @@ async function loadDashboard() {
 
     // Display incidents
     const incidentTable = document.getElementById("incidentTable");
+    incidentTable.innerHTML = "";
 
     for (const item of data.incidents) {
       const row = document.createElement("tr");
@@ -45,8 +46,9 @@ async function loadDashboard() {
       incidentTable.appendChild(row);
     }
 
-    // Display sleeping cells
+    // Display sleeping-cell evidence
     const sleepingTable = document.getElementById("sleepingTable");
+    sleepingTable.innerHTML = "";
 
     for (const item of data.sleepingCells) {
       const row = document.createElement("tr");
@@ -54,9 +56,14 @@ async function loadDashboard() {
       const values = [
         item.cell_id,
         item.site_id,
-        item.day1Traffic.toFixed(0),
-        item.day2Traffic.toFixed(0),
-        item.day2Available
+        Number(item.day1Traffic || 0).toFixed(2),
+        Number(item.day2Traffic || 0).toFixed(2),
+        item.day2Available,
+        item.normalBusyIntervals ?? "N/A",
+        item.zeroTrafficBusyIntervals ?? "N/A",
+        item.zeroTrafficPercent != null
+          ? `${Number(item.zeroTrafficPercent).toFixed(1)}%`
+          : "N/A"
       ];
 
       for (const value of values) {
@@ -99,10 +106,11 @@ async function loadDashboard() {
       `4 workers: ${data.performance.fourWorkerRowsPerSecond.toFixed(0)} rows/sec`;
 
   } catch (error) {
-    document.body.insertAdjacentHTML(
-      "beforeend",
-      `<p style="color:red;text-align:center">${error.message}</p>`
-    );
+    const message = document.createElement("p");
+    message.style.color = "red";
+    message.style.textAlign = "center";
+    message.textContent = error.message;
+    document.body.appendChild(message);
   }
 }
 

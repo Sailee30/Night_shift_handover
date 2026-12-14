@@ -309,14 +309,52 @@ for (const cell of cells) {
 
   const unplanned = incidents.filter(item => !item.planned);
 
-  // Initial sleeping-cell rule: active, previously carrying
-  // traffic, but zero traffic on day 2 with available readings.
-  const sleepingCells = cellStats.filter(cell =>
-    cell.status === "active" &&
-    cell.day1Traffic > 0 &&
-    cell.day2Traffic === 0 &&
-    cell.day2Available > 0
-  );
+  
+  // Compare Day 2 traffic with normally busy Day 1 time slots
+  
+const sleepingCells = cellStats
+  .filter(cell => cell.status === "active")
+  .map(cell => {
+    let normalBusyIntervals = 0;
+    let availableBusyIntervals = 0;
+    let zeroTrafficBusyIntervals = 0;
+    let currentRun = 0;
+    let longestZeroRun = 0;
+
+    for (let i = 0; i < 288; i++) {
+      if (cell.day1SlotTraffic[i] > 0) {
+        normalBusyIntervals++;
+
+        if (cell.day2SlotAvailable[i]) {
+          availableBusyIntervals++;
+
+          if (cell.day2SlotTraffic[i] === 0) {
+            zeroTrafficBusyIntervals++;
+            currentRun++;
+            longestZeroRun = Math.max(longestZeroRun, currentRun);
+          } else {
+            currentRun = 0;
+          }
+        } else {
+          currentRun = 0;
+        }
+      } else {
+        currentRun = 0;
+      }
+    }
+
+    return {
+      ...cell,
+      normalBusyIntervals,
+      availableBusyIntervals,
+      zeroTrafficBusyIntervals,
+      longestZeroRun,
+      zeroTrafficPercent: availableBusyIntervals
+        ? zeroTrafficBusyIntervals / availableBusyIntervals * 100
+        : 0
+    };
+  })
+  .filter(cell => cell.longestZeroRun >= 24);
 
   const results = {
     cleanReadings,

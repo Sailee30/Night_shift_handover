@@ -6,6 +6,7 @@ const { workerData, parentPort } = require("worker_threads");
 const START_TIME = Date.parse("2026-12-07T00:00:00Z");
 const INTERVAL = 5 * 60 * 1000;
 const DAY_TWO = Date.parse("2026-12-08T00:00:00Z");
+const SLOTS_PER_DAY = 288;
 
 async function processFiles() {
   const previous = new Map();
@@ -66,7 +67,10 @@ async function processFiles() {
           status: row._status,
           day1Traffic: 0,
           day2Traffic: 0,
-          day2Available: 0
+          day2Available: 0,
+          day1SlotTraffic: Array(SLOTS_PER_DAY).fill(0),
+          day2SlotTraffic: Array(SLOTS_PER_DAY).fill(0),
+          day2SlotAvailable: Array(SLOTS_PER_DAY).fill(false)
         });
 
         timeline[cellId] = "M".repeat(576).split("");
@@ -74,7 +78,6 @@ async function processFiles() {
 
       const cell = stats.get(cellId);
 
-      // Calculate traffic from the running counter
       const counter = Number(row.dl_bytes_total);
       const oldCounter = previous.get(cellId);
 
@@ -92,17 +95,30 @@ async function processFiles() {
 
       totalTraffic += traffic;
 
-      if (time < DAY_TWO) {
-        cell.day1Traffic += traffic;
-      } else {
-        cell.day2Traffic += traffic;
+      const intervalIndex = Math.round(
+        (time - START_TIME) / INTERVAL
+      );
 
-        if (Number(row.avail_sec) > 0) {
-          cell.day2Available++;
+      const slot = intervalIndex % SLOTS_PER_DAY;
+
+      if (intervalIndex >= 0 && intervalIndex < 576) {
+        if (time < DAY_TWO) {
+          cell.day1Traffic += traffic;
+          cell.day1SlotTraffic[slot] += traffic;
+        } else {
+          cell.day2Traffic += traffic;
+          cell.day2SlotTraffic[slot] += traffic;
+
+          if (Number(row.avail_sec) > 0) {
+            cell.day2Available++;
+            cell.day2SlotAvailable[slot] = true;
+          }
         }
+
+        timeline[cellId][intervalIndex] =
+          Number(row.avail_sec) === 0 ? "D" : "A";
       }
 
-      // Convert CHARLIE's PRB ratio to percentage
       const rawPRB = String(row.prb_util ?? "").trim();
 
       if (rawPRB !== "") {
@@ -118,15 +134,6 @@ async function processFiles() {
         }
       }
 
-      // Create a 576-interval cell timeline
-      const index = Math.round((time - START_TIME) / INTERVAL);
-
-      if (index >= 0 && index < 576) {
-        timeline[cellId][index] =
-          Number(row.avail_sec) === 0 ? "D" : "A";
-      }
-
-      // Missing intervals break consecutive down runs
       const oldTime = lastTime.get(cellId);
 
       if (
@@ -138,7 +145,6 @@ async function processFiles() {
 
       lastTime.set(cellId, time);
 
-      // Decommissioned cells are not treated as faults
       const decommissionedAt = row._decommissioned_at
         ? Date.parse(row._decommissioned_at)
         : Infinity;
@@ -167,7 +173,6 @@ async function processFiles() {
     }
   }
 
-  // Finish any remaining down runs
   for (const cellId of downRuns.keys()) {
     finishDownRun(cellId);
   }
