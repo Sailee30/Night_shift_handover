@@ -1,0 +1,98 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Night Shift Handover</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+  <header>
+    <h1>Night Shift Handover</h1>
+    <p>Mobile Network Monitoring Dashboard</p>
+  </header>
+
+  <main>
+    <section class="cards">
+      <div class="card">
+        <h3>Clean Readings</h3>
+        <p id="readings">-</p>
+      </div>
+
+      <div class="card">
+        <h3>Total Traffic (GB)</h3>
+        <p id="traffic">-</p>
+      </div>
+
+      <div class="card">
+        <h3>Mean PRB (%)</h3>
+        <p id="prb">-</p>
+      </div>
+
+      <div class="card">
+        <h3>Unplanned Incidents</h3>
+        <p id="incidents">-</p>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Network Incidents</h2>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Site</th>
+              <th>Cells</th>
+              <th>Start</th>
+              <th>End</th>
+              <th>Duration (min)</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="incidentTable"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Sleeping Cell Suspects</h2>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Cell</th>
+              <th>Site</th>
+              <th>Day 1 Traffic (bytes)</th>
+              <th>Day 2 Traffic (bytes)</th>
+              <th>Available Readings</th>
+            </tr>
+          </thead>
+          <tbody id="sleepingTable"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Cell Activity Over 48 Hours</h2>
+      <p class="legend">
+        <span class="active"></span> Active
+        <span class="down"></span> Down
+        <span class="missing"></span> Missing
+      </p>
+      <div class="heatmap">
+        <canvas id="heatmap"></canvas>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Processing Performance</h2>
+      <p id="performance">-</p>
+    </section>
+  </main>
+
+  <script src="dashboard.js"></script>
+</body>
+</html>
