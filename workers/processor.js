@@ -24,7 +24,7 @@ async function processFiles() {
   function finishDownRun(cellId) {
     const run = downRuns.get(cellId);
 
-    if (run && run.count >= 2) {
+    if (run && run.count >= 3) {
       const cell = stats.get(cellId);
 
       incidents.push({

@@ -238,8 +238,6 @@ async function runPipeline() {
   }
 
   // Step 1: Clean and divide the data
-  const cleanReadings = await cleanCSV(cellInfo);
-
   // Step 2: Measure one worker
   console.log("\nTesting one worker...");
   const oneWorker = await processWithWorkers(1);
@@ -249,6 +247,10 @@ async function runPipeline() {
   const fourWorkers = await processWithWorkers(4);
 
   const workerResults = fourWorkers.results;
+  const cleanReadings = workerResults.reduce(
+  (total, result) => total + result.cleanReadings,
+  0
+);
 
   let totalTraffic = 0;
   let prbTotal = 0;
