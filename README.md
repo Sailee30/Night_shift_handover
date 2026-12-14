@@ -1,4 +1,4 @@
-[PASTE YOUR GENERATED ASSESSMENT RECEIPT HERE]
+DGP1.eyJ2IjoxLCJyIjoiMjIzMDEyIiwibiI6IlNhaWxlZSBDaGF2YW4iLCJzIjoxNzk3MjI3MzU4ODg2LCJhIjp7ImExIjoiMjcyMDU5IiwiYTIiOiI2Nzk1Ni4wOCIsImEzIjoiMjAiLCJhNCI6IjQyLjAzIiwiYTYiOiI2Nzk2NC44MCIsImE3IjoiMTYiLCJhNSI6Ik1INTczMi0xLCBNSDY1MzktMywgTUg3ODI0LTEsIE1IMzY1NC0xLCBNSDM3MzUtMiwgTUgxODE1LTIifSwidCI6eyJhMSI6WzgxNDExMDQsODE0MTEwNF0sImEyIjpbODE1MTQxMiw4MTUxNDEyXSwiYTMiOls4MTYxNDMxLDgxNjE0MzFdLCJhNCI6WzgxNzI1NjcsODE3MjU2N10sImE2IjpbODE4NDIwMSw4MTg0MjAxXSwiYTciOls4MTg5MDY0LDgxODkwNjRdLCJhNSI6WzgxOTg2MTIsODE5ODYxMl19LCJjciI6MzkyNjYxOSwiZyI6ODIxOTUxN30.1y7wnkp
 
 # Night Shift Handover
 
@@ -6,7 +6,7 @@
 A mobile network monitoring system that processes readings from 480 network cells over 48 hours. It identifies network incidents, calculates traffic, and detects suspected sleeping cells.
 
 ## Live Dashboard
-**Live URL:** [PASTE YOUR RENDER URL HERE]
+**Live URL:** https://night-shift-handover-ruddy.vercel.app/
 
 ## Technologies Used
 - JavaScript
